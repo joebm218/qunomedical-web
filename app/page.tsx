@@ -76,6 +76,24 @@ const ProfessionalDashboard = () => {
   const [selectedFileName, setSelectedFileName] = useState("");
   const chartRef = useRef<any>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isSemiDark, setIsSemiDark] = useState<boolean>(() => {
+  if (typeof window === "undefined") return true;
+  const saved = window.localStorage.getItem("semiDarkMode");
+  if (saved === "true") return true;
+  if (saved === "false") return false;
+  return true; // default = semi‑dark
+});
+
+const toggleSemiDark = useCallback(() => {
+  setIsSemiDark(prev => {
+    const next = !prev;
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("semiDarkMode", next ? "true" : "false");
+    }
+    return next;
+  });
+}, []);
+
 
   // Status configuration
   const statusConfig: Record<string, StatusConfig> = {
@@ -336,27 +354,41 @@ const ProfessionalDashboard = () => {
   }, [aggregates, activeTimeframe]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6 md:p-8">
+    // <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6 md:p-8">
+      <div
+  className={`min-h-screen p-6 md:p-8 transition-all duration-500 ${
+    isSemiDark
+      ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-slate-100"
+      : "bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 text-slate-900"
+  }`}
+>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-10 text-center">
           <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent mb-4">
             Patient Event Analytics
           </h1>
-          <p className="text-xl text-slate-600 font-medium max-w-2xl mx-auto">
+          <p className="text-xl  font-medium max-w-2xl mx-auto">
             Real-time CSV analysis with validation, streaming processing, and
             interactive trend visualization
           </p>
         </div>
 
         {/* Upload Form */}
-        <div className="bg-white/80 backdrop-blur-xl shadow-2xl border border-white/50 rounded-3xl p-8 mb-8">
+        {/* <div className="bg-white/80 backdrop-blur-xl shadow-2xl border border-white/50 rounded-3xl p-8 mb-8"> */}
+         <div
+  className={`backdrop-blur-xl shadow-2xl rounded-3xl p-8 border transition-all duration-300 ${
+    isSemiDark
+      ? "bg-slate-800/90 border-slate-700/50 shadow-slate-900/50 text-slate-100"
+      : "bg-white/80 border-white/50 shadow-2xl text-slate-900"
+  }`}
+>
           <form
             onSubmit={handleUpload}
             className="flex flex-col lg:flex-row gap-6 items-end"
           >
             <div className="flex-1">
-              <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <label className="block text-sm font-semibold  mb-3 flex items-center gap-2">
                 <Upload className="w-4 h-4" /> Patient Events CSV
               </label>
               <div className="relative">
